@@ -15,13 +15,15 @@ let package = Package(
             targets: ["FischerUI"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/NSStudent/fischer-core.git", branch: "feature/public-access")
+        .package(url: "https://github.com/NSStudent/fischer-core.git", branch: "main"),
+        .package(url: "https://github.com/chesskit-app/chesskit-engine.git", from: "0.5.0")
     ],
     targets: [
         .target(
             name: "FischerUI",
             dependencies: [
-                   .product(name: "FischerCore", package: "fischer-core")
+                   .product(name: "FischerCore", package: "fischer-core"),
+                   .product(name: "ChessKitEngine", package: "chesskit-engine")
                ],
             resources: [
                     .process("Assets.xcassets")

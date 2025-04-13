@@ -18,6 +18,9 @@ public struct BoardView: View {
         VStack {
             boardView()
             controllersView()
+            if let engineText = viewModel.engineText {
+                Text(engineText)
+            }
             sanGrid()
             Spacer()
         }
@@ -98,6 +101,12 @@ public struct BoardView: View {
     @ViewBuilder
     func controllersView() -> some View {
         HStack {
+            Button {
+                viewModel.toggleCPU()
+            } label: {
+                Image(systemName: viewModel.isEngineActive ? "cpu" : "cpu.fill")
+            }
+            
             
             Button {
                 withAnimation(.snappy) {

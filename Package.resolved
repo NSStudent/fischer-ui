@@ -1,13 +1,22 @@
 {
-  "originHash" : "20a1018acb470fb1c8085b5088a4ed2341cf9b0a166ddd6746f10bcc00bc8f16",
+  "originHash" : "3fe170d8d0296fd7fafea81f9850ae1c08e60a7a306c232e88f5d4f6db2745eb",
   "pins" : [
+    {
+      "identity" : "chesskit-engine",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/chesskit-app/chesskit-engine.git",
+      "state" : {
+        "revision" : "8975c9f1af6306cee48a2ba1e8df7d214e78e1d8",
+        "version" : "0.5.0"
+      }
+    },
     {
       "identity" : "fischer-core",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/NSStudent/fischer-core.git",
       "state" : {
-        "branch" : "feature/public-access",
-        "revision" : "a1e6d5ba43191501620af05460b914158f36fb58"
+        "branch" : "main",
+        "revision" : "371f71802178cbb978a2be51a481f155b365920c"
       }
     },
     {

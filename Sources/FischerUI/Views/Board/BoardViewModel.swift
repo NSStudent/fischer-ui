@@ -8,6 +8,7 @@
 
 import FischerCore
 import SwiftUI
+import ChessKitEngine
 
 @Observable
 @MainActor
@@ -31,6 +32,10 @@ class BoardViewModel {
     var moveInfoList: [MoveInfo] = []
     var currentNag: NAG?
     var index = 0
+    let engine = Engine(type: .stockfish)
+    var isEngineActive: Bool = false
+    
+    var engineText: String? = nil
     
     func didLoad() throws {
         if let fen = pgnGame.fen(), let position = Position(fen: fen) {
@@ -49,6 +54,19 @@ class BoardViewModel {
             .compactMap{$0}
         
         index = 0
+        
+        // engine is ready to go!
+        guard self.engine.isRunning else { return }
+
+        // stop any current engine processing
+//            self.engine.send(command: .stop)
+
+        // set engine position to standard starting chess position
+        let fen = self.game.position.fen()
+        self.engine.send(command: .position(.fen(fen)))
+
+        // start engine analysis with maximum depth of 15
+        self.engine.send(command: .go(depth: 15))
     }
     
     func next() {
@@ -75,6 +93,66 @@ class BoardViewModel {
         
         try? game.execute(move: move, promotion: promotionKind)
         index += 1
+        
+        // engine is ready to go!
+        guard self.engine.isRunning else { return }
+
+        // stop any current engine processing
+//            self.engine.send(command: .stop)
+
+        // set engine position to standard starting chess position
+        let fen = self.game.position.fen()
+        self.engine.send(command: .position(.fen(fen)))
+
+        // start engine analysis with maximum depth of 15
+        self.engine.send(command: .go(depth: 15))
+    }
+    
+    func toggleCPU() {
+        guard !isEngineActive else { return }
+        let fileURL = Bundle.main.url(forResource: "nn-1111cefa1111", withExtension: "nnue")?.absoluteString ?? ""
+        let smallFileURL = Bundle.main.url(forResource: "nn-37f18f62d772", withExtension: "nnue")?.absoluteString ?? ""
+        self.engine.send(command: .setoption(id: "EvalFile", value: fileURL))
+        self.engine.send(command: .setoption(id: "EvalFileSmall", value: smallFileURL))
+        engine.loggingEnabled = true
+        // set response handler, called when engine issues responses
+        engine.receiveResponse = { response in
+            switch response {
+                case let .info(info):
+                    print(info.score)   // engine evaluation score in centipawns
+                    print(info.pv)      // array of move strings representing best line
+                
+                self.engineText = "[Eval: \(info.score)] \(self.transformPV(info.pv))"
+                default:
+                    break
+                }
+        }
+        // start listening for engine responses
+        engine.start {
+            self.isEngineActive = true
+        
+            print("engine is ready to go!")
+            guard self.engine.isRunning else { return }
+
+            // stop any current engine processing
+    //            self.engine.send(command: .stop)
+
+            // set engine position to standard starting chess position
+            let fen = self.game.position.fen()
+            self.engine.send(command: .position(.fen(fen)))
+
+            // start engine analysis with maximum depth of 15
+            self.engine.send(command: .go(depth: 15))
+
+        }
+        // check that engine is running before sending commands
+       
+    }
+    
+    func transformPV(_ pv: [String]?) -> String {
+        guard let pv = pv else { return "" }
+        guard let result = try? game.sanMoveList(from: pv).map(\.description).joined(separator: " ") else { return "" }
+        return result
     }
     
     func moveToIndex(_ selectedIndex: Int) {
