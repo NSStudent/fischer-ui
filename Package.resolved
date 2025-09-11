@@ -1,5 +1,5 @@
 {
-  "originHash" : "3fe170d8d0296fd7fafea81f9850ae1c08e60a7a306c232e88f5d4f6db2745eb",
+  "originHash" : "16742fb2459de4aa1200f9f25c845f45c64bcea025eabb2751bbd7fb9f0f6cd1",
   "pins" : [
     {
       "identity" : "chesskit-engine",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/NSStudent/fischer-core.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "371f71802178cbb978a2be51a481f155b365920c"
+        "revision" : "6ba172d6aabe5e11060ea0cc037e330398ef6513",
+        "version" : "0.1.2"
       }
     },
     {

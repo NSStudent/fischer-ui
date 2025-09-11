@@ -11,12 +11,15 @@ import SwiftUI
 public struct BoardView: View {
     @State var viewModel = BoardViewModel()
     public let columns: [GridItem] = .init(repeating: .chessFile, count: 8)
-    
+    @State private var sliderValue: Double = 300
     public init() {}
     
     public var body: some View {
         VStack {
             boardView()
+                .frame(width: sliderValue)
+            Slider(value: $sliderValue, in: 100...300)
+                .padding()
             controllersView()
             if let engineText = viewModel.engineText {
                 Text(engineText)
@@ -98,6 +101,7 @@ public struct BoardView: View {
         }
         .aspectRatio(1, contentMode: .fit)
     }
+    
     @ViewBuilder
     func controllersView() -> some View {
         HStack {
@@ -198,6 +202,37 @@ public struct BoardView: View {
                 PieceImageView(piece: piece, pieceTheme: viewModel.pieceTheme)
                     .frame(width: squareSize, height: squareSize)
                     .position(position)
+                    .offset(isDraggedPiece(piece, square: pieceInfo.square) ? viewModel.dragOffset : CGSizeZero)
+                    .opacity(isDraggedPiece(piece, square: pieceInfo.square) && viewModel.isDragging ? 0 : 1)
+                    .zIndex((isDraggedPiece(piece, square: pieceInfo.square) && viewModel.isDragging) ? 2 : 0 )
+                    
+                    .gesture(
+                        DragGesture()
+                            .onChanged({ gesture in
+                                viewModel.draggedPiece = piece
+                                viewModel.initialSquare = pieceInfo.square
+                                viewModel.dragOffset = gesture.translation
+                                
+                            })
+                            .onEnded({ gesture in
+                                viewModel.finalSquare = calculateDraggedSquare(with: geometry, offset: gesture.translation)
+                                withAnimation(.smooth(duration: 0.35)) {
+                                    viewModel.dragOffset = .zero
+                                }
+                            })
+                    )
+                    .onChange(of: viewModel.dragOffset) { oldValue, newValue in
+                        if newValue == .zero {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                                viewModel.isDragging = false
+                                viewModel.initialSquare = nil
+                                viewModel.draggedPiece = nil
+                            }
+                            
+                        } else {
+                            viewModel.isDragging = true
+                        }
+                    }
             } else {
                 Rectangle()
                     .fill(Color.clear)
